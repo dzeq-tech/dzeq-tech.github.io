@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawsss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Verdana;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            touch-action: pan-y;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: white;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .card-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            position: absolute;
+            width: 100%;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 
+            0 15px 35px rgba(0,0,0,0.1),
+            0 3px 10px rgba(0,0,0,0.05);
+            cursor: grab;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .card:active {
+            cursor: grabbing;
+        }
+        
+        .card img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .card-info {
+            padding: 20px;
+        }
+        
+        .card-info h3 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .card-info p {
+            color: #666;
+        }
+        
+        .swipe-indicator {
+            position: absolute;
+            top: 30px;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            opacity: 0;
+            z-index: 10;
+            transition: opacity 0.3s;
+            border: 4px solid;
+        }
+        
+        .like-indicator {
+            right: 20px;
+            border-color: #2ed573;
+            color: #2ed573;
+            background: rgba(46, 213, 115, 0.1);
+        }
+        
+        .dislike-indicator {
+            left: 20px;
+            border-color: #ff4757;
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        
+        .progress {
+            color: white;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        
+        .summary {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+        }
+        
+        .summary h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .summary p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .liked-cats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .liked-cat {
+            width: 100px;
+            height: 100px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .liked-cat img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .instructions {
+            color: white;
+            margin-top: 20px;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐱Your fav paws🐱 </h1>
+        <p class="subtitle">Swipe right to take me homeee</p>
+        
+        <div class="progress">
+            <span id="current">1</span> / <span id="total">10</span> cats
+        </div>
+        
+        <!-- Main Game Screen -->
+        <div id="game-screen">
+            <div class="card-container">
+                <div class="swipe-indicator like-indicator">LIKE</div>
+                <div class="swipe-indicator dislike-indicator">DISLIKE</div>
+                
+                <div class="card" id="cat-card">
+                    <img id="cat-image" src="" alt="cute cat">
+                    <div class="card-info">
+                        <h3 id="cat-name">Loading...</h3>
+                        <p id="cat-tags">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="summary-screen" class="summary">
+            <h2>Your Favorite Kitties! 🎉</h2>
+            <p>You liked <span id="liked-count">0</span> out of <span id="total-count">10</span> cats</p>
+            
+            <div class="liked-cats" id="liked-cats-container">
+                <!-- Total like -->
+            </div>
+            
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+        
+        <p class="instructions">Isn't them cute? How can you not liking them :(</p>
+    </div>
+
+    <script>
+        // Game's work
+        let currentCatIndex = 0;
+        let likedCats = [];
+        const totalCats = 10;
+        
+        // Variables swipe
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+        
+        // Cats data
+        const cats = [
+            { name: "Just here for snacks", tags: ["Lembah Pantai", "KL"] },
+            { name: "Will judge you softly", tags: ["Bangsar", "KL"] },
+            { name: "Swipe right for chaos", tags: ["Cheras", "Selangor"] },
+            { name: "Certified menace", tags: ["Bukit Bintang", "KL"] },
+            { name: "Cute but unstable", tags: ["Petaling Jaya", "Selangor"] },
+            { name: "Looking for free food", tags: ["Putrajaya", "Selangor"] },
+            { name: "Hobby:Ignoring humans", tags: ["Bandar Tun Razak", "KL"] },
+            { name: "Bite first, think later", tags: ["Subang Jaya", "Selangor"] },
+            { name: "Part-time angel", tags: ["Kepong", "KL"] },
+            { name: "Full-time problem", tags: ["Klang", "Selangor"] }
+        ];
+        
+        // Generate random cat img
+        function generateRandomCats() {
+            const timestamp = Date.now();
+            return cats.map((cat, index) => ({
+                ...cat,
+                url: `https://cataas.com/cat?width=400&height=400&cache=${timestamp + index}&random=${Math.random()}`
+            }));
+        }
+        
+        let currentCats = [];
+        
+        // Start the game
+        function initGame() {
+            currentCats = generateRandomCats();
+            currentCatIndex = 0;
+            likedCats = [];
+            showCurrentCat();
+            setupSwipe();
+        }
+        
+        function showCurrentCat() {
+            const cat = currentCats[currentCatIndex];
+            document.getElementById('cat-image').src = cat.url;
+            document.getElementById('cat-name').textContent = cat.name;
+            document.getElementById('cat-tags').textContent = cat.tags.join(' • ');
+            document.getElementById('current').textContent = currentCatIndex + 1;
+            document.getElementById('total').textContent = totalCats;
+            
+            // Stop loading animation when image loads
+            const img = document.getElementById('cat-image');
+            img.onload = function() {
+                img.style.background = 'none';
+                img.style.animation = 'none';
+            };
+        }
+        
+        function setupSwipe() {
+            const card = document.getElementById('cat-card');
+            
+            // Mouse events for desktop testing
+            card.addEventListener('mousedown', startSwipe);
+            document.addEventListener('mousemove', swipeMove);
+            document.addEventListener('mouseup', endSwipe);
+            
+            // Touch events for mobile
+            card.addEventListener('touchstart', startSwipe);
+            document.addEventListener('touchmove', swipeMove);
+            document.addEventListener('touchend', endSwipe);
+        }
+        
+        function startSwipe(e) {
+            isDragging = true;
+            const card = document.getElementById('cat-card');
+            card.style.transition = 'none';
+            
+            // Get start position
+            if (e.type === 'mousedown') {
+                startX = e.clientX;
+            } else {
+                startX = e.touches[0].clientX;
+            }
+            currentX = startX;
+        }
+        
+        function swipeMove(e) {
+            if (!isDragging) return;
+            
+            const card = document.getElementById('cat-card');
+            
+            // Current position
+            if (e.type === 'mousemove') {
+                currentX = e.clientX;
+            } else {
+                currentX = e.touches[0].clientX;
+            }
+            
+            // Swipe distance calc
+            const deltaX = currentX - startX;
+            
+            // Move card
+            card.style.transform = `translateX(${deltaX}px) rotate(${deltaX * 0.1}deg)`;
+            
+            // Swipe indicators
+            const likeIndicator = document.querySelector('.like-indicator');
+            const dislikeIndicator = document.querySelector('.dislike-indicator');
+            
+            if (deltaX > 50) {
+                likeIndicator.style.opacity = Math.min(deltaX / 150, 1);
+                dislikeIndicator.style.opacity = 0;
+            } else if (deltaX < -50) {
+                dislikeIndicator.style.opacity = Math.min(-deltaX / 150, 1);
+                likeIndicator.style.opacity = 0;
+            } else {
+                likeIndicator.style.opacity = 0;
+                dislikeIndicator.style.opacity = 0;
+            }
+        }
+        
+        function endSwipe() {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            const card = document.getElementById('cat-card');
+            const deltaX = currentX - startX;
+            
+            // Hide indicators
+            document.querySelector('.like-indicator').style.opacity = 0;
+            document.querySelector('.dislike-indicator').style.opacity = 0;
+            
+            // Check swipe is strong enough
+            if (Math.abs(deltaX) > 100) {
+                if (deltaX > 0) {
+                    // Swipe right (like)
+                    handleSwipe('like');
+                } else {
+                    // Swipe left (dislike)
+                    handleSwipe('dislike');
+                }
+            } else {
+                // Return to center
+                card.style.transition = 'transform 0.5s ease';
+                card.style.transform = 'translateX(0) rotate(0)';
+            }
+        }
+        
+        function handleSwipe(choice) {
+            const card = document.getElementById('cat-card');
+            
+            // For smooth swipe animation
+            card.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+            
+            if (choice === 'like') {
+                card.style.transform = 'translateX(600px) rotate(25deg) scale(0.9)';
+                likedCats.push(currentCats[currentCatIndex]);
+            } else {
+                card.style.transform = 'translateX(-600px) rotate(-25deg) scale(0.9)';
+            }
+            
+            // Fade out effect
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                currentCatIndex++;
+                if (currentCatIndex < totalCats) {
+                    // Smooth next card entrance
+                    card.style.transition = 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                    card.style.transform = 'translateX(0) rotate(0) scale(1)';
+                    card.style.opacity = '1';
+                    showCurrentCat();
+                } else {
+                    showSummary();
+                }
+            }, 400);
+        }
+        
+        function showSummary() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('summary-screen').style.display = 'block';
+            document.querySelector('.instructions').style.display = 'none';
+            
+            document.getElementById('liked-count').textContent = likedCats.length;
+            document.getElementById('total-count').textContent = totalCats;
+            
+            const container = document.getElementById('liked-cats-container');
+            container.innerHTML = '';
+            
+            likedCats.forEach(cat => {
+                const catElement = document.createElement('div');
+                catElement.className = 'liked-cat';
+                catElement.innerHTML = `<img src="${cat.url}" alt="${cat.name}">`;
+                container.appendChild(catElement);
+            });
+        }
+        
+        function restartGame() {
+            // Generate random cats new game
+            currentCats = generateRandomCats();
+            currentCatIndex = 0;
+            likedCats = [];
+            
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('summary-screen').style.display = 'none';
+            document.querySelector('.instructions').style.display = 'block';
+            
+            const card = document.getElementById('cat-card');
+            card.style.transition = 'all 0.5s ease';
+            card.style.transform = 'translateX(0) rotate(0) scale(1)';
+            card.style.opacity = '1';
+            
+            showCurrentCat();
+        }
+        
+        // Keyboard testing
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                handleSwipe('dislike');
+            } else if (event.key === 'ArrowRight') {
+                handleSwipe('like');
+            }
+        });
+        
+        // Initialize page loads
+        initGame();
+    </script>
+</body>
+</html>
